@@ -41,7 +41,7 @@ function doPost(e) {
 }
 
 const TARIFA_TRASLADO = Object.freeze({
-  porKm: 750, base: 8500, postconcierto: 4000, minimoIda: 24900, minimoRegreso: 28900
+  porKm: 850, base: 8500, postconcierto: 4000
 });
 
 const RECINTOS_COTIZACION = Object.freeze({
@@ -101,9 +101,8 @@ function cotizarTramo_(origen, destino, regreso) {
       || resultado.geocoded_waypoints?.[regreso ? 1 : 0]?.partial_match) {
     throw new Error('No encontramos una ruta para esa dirección. Revisa la calle, el número y la comuna.');
   }
-  const { porKm, base, postconcierto, minimoIda, minimoRegreso } = TARIFA_TRASLADO;
-  const valor = Math.max(regreso ? minimoRegreso : minimoIda,
-    Math.round(base + (regreso ? postconcierto : 0) + metros * porKm / 1000));
+  const { porKm, base, postconcierto } = TARIFA_TRASLADO;
+  const valor = Math.round(base + (regreso ? postconcierto : 0) + metros * porKm / 1000);
   return { metros, valor };
 }
 
