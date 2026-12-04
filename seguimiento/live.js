@@ -3,6 +3,7 @@
 const API='https://flidpxocadhazwcsbxck.supabase.co/rest/v1/rpc/passenger_tracking';
 const KEY='sb_publishable_vCjfqHBGZ99-2dD5FtV40g__SoWYckt';
 const token=location.hash.slice(1),$=id=>document.getElementById(id);
+window.addEventListener('hashchange',()=>location.reload());
 let map,car,pickup,line,pollTimer,clockTimer,lastData,lastReceipt=0,routeAt=0,routeBusy=false,closed=false,sequence=0,routeController;
 const validPoint=(lat,lng)=>Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180;
 function destroyMap(message){if(map){map.remove();map=null;car=pickup=line=null;}const box=$('map');box.textContent=message||'';box.classList.toggle('no-location',!!message);}
@@ -12,10 +13,10 @@ function stale(text){sequence++;routeController?.abort();routeBusy=false;destroy
 function age(){if(!lastData?.last_update||!lastData.server_time)return Infinity;return Math.max(0,(Date.parse(lastData.server_time)-Date.parse(lastData.last_update))/1000+(Date.now()-lastReceipt)/1000);}
 async function route(data,version){
  if(routeBusy||Date.now()-routeAt<45000)return;
- routeBusy=true;routeAt=Date.now();routeController=new AbortController();const timeout=setTimeout(()=>routeController.abort(),9000);
+ routeBusy=true;routeAt=Date.now();const controller=new AbortController();routeController=controller;const timeout=setTimeout(()=>controller.abort(),9000);
  try{
   const coordinates=`${data.longitude},${data.latitude};${data.pickup_lng},${data.pickup_lat}`;
-  const res=await fetch('https://router.project-osrm.org/route/v1/driving/'+coordinates+'?overview=full&geometries=geojson',{signal:routeController.signal,referrerPolicy:'no-referrer'});
+  const res=await fetch('https://router.project-osrm.org/route/v1/driving/'+coordinates+'?overview=full&geometries=geojson',{signal:controller.signal,referrerPolicy:'no-referrer'});
   if(!res.ok)throw Error('route');const body=await res.json(),result=body.routes?.[0];
   if(closed||version!==sequence||age()>90||!map)return;
   if(!result||!Number.isFinite(result.duration)||result.duration<0||!Array.isArray(result.geometry?.coordinates))throw Error('route');
