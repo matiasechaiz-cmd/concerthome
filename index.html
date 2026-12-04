@@ -380,6 +380,31 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   text-align: center;
 }
 
+.turismo-resultado {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 18px;
+  padding: 18px 20px;
+  margin: 2px 0 20px;
+  color: #172554;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.turismo-resultado strong { color: #165dcc; font-size: 23px; }
+.turismo-form .btn-calcular-turismo {
+  display: inline-block;
+  border: 0;
+  border-radius: 999px;
+  padding: 15px 24px;
+  background: #1557e8;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  margin: 0 12px 16px 0;
+}
+.turismo-form .btn-calcular-turismo:disabled { opacity: .6; cursor: wait; }
+
     footer {
       padding: 36px 24px;
       color: white;
@@ -975,7 +1000,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <h2 class="section-title">Cotiza tu traslado turístico</h2>
 
       <p class="section-text">
-        Completa los datos principales y te enviaremos una cotización personalizada por WhatsApp.
+        Selecciona dos puntos para calcular un traslado por trayecto. Los servicios por horas o por día se cotizan por WhatsApp.
       </p>
 
       <div class="turismo-form">
@@ -986,6 +1011,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <option>Hotel a aeropuerto</option>
             <option>Hotel a concierto o evento</option>
             <option>Traslado por horas</option>
+            <option>Traslado por día</option>
             <option>City tour privado por Santiago</option>
             <option>Convenio hotel, Airbnb o empresa</option>
           </select>
@@ -994,12 +1020,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <div class="grid-2">
           <div class="form-group">
             <label for="turismoSalida">Lugar de salida</label>
-            <input id="turismoSalida" type="text" placeholder="Ej: Aeropuerto de Santiago, hotel o dirección" />
+            <select id="turismoSalida"><option value="">Selecciona un lugar</option></select>
+            <input id="turismoSalidaOtro" type="text" class="hidden" aria-label="Otra dirección de salida" placeholder="Calle, número y comuna" />
           </div>
 
           <div class="form-group">
             <label for="turismoDestino">Lugar de destino</label>
-            <input id="turismoDestino" type="text" placeholder="Ej: Hotel, restaurante, recinto o punto turístico" />
+            <select id="turismoDestino"><option value="">Selecciona un lugar</option></select>
+            <input id="turismoDestinoOtro" type="text" class="hidden" aria-label="Otra dirección de destino" placeholder="Calle, número y comuna" />
           </div>
         </div>
 
@@ -1028,6 +1056,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         </div>
 
         <div class="turismo-actions">
+         <button class="btn-calcular-turismo" id="btnCalcularTurismo" type="button">Calcular tarifa</button>
+         <div class="turismo-resultado hidden" id="turismoResultado" role="status" aria-live="polite"></div>
          <a class="btn-turismo-whatsapp" id="btnTurismoWhatsapp" href="#" target="_blank" onclick="gtag('event', 'whatsapp_click');">
             Cotizar por WhatsApp
           </a>
@@ -1608,6 +1638,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 const turismoServicio = document.getElementById("turismoServicio");
 const turismoSalida = document.getElementById("turismoSalida");
 const turismoDestino = document.getElementById("turismoDestino");
+const turismoSalidaOtro = document.getElementById("turismoSalidaOtro");
+const turismoDestinoOtro = document.getElementById("turismoDestinoOtro");
+const btnCalcularTurismo = document.getElementById("btnCalcularTurismo");
+const turismoResultado = document.getElementById("turismoResultado");
 const turismoFecha = document.getElementById("turismoFecha");
 const turismoHora = document.getElementById("turismoHora");
 const turismoPasajeros = document.getElementById("turismoPasajeros");
@@ -1615,19 +1649,105 @@ const turismoComentarios = document.getElementById("turismoComentarios");
 const btnTurismoWhatsapp = document.getElementById("btnTurismoWhatsapp");
     const obtenerCotizacion = iniciarCotizador(() => recinto.value);
 
-function actualizarWhatsAppTurismo() {
-  const mensaje =
-    "Hola, quiero cotizar un servicio turístico en ConcertHome.%0A%0A" +
-    "Servicio: " + turismoServicio.value + "%0A" +
-    "Lugar de salida: " + (turismoSalida.value || "No indicado") + "%0A" +
-    "Lugar de destino: " + (turismoDestino.value || "No indicado") + "%0A" +
-    "Fecha: " + (turismoFecha.value || "No indicada") + "%0A" +
-    "Hora aproximada: " + (turismoHora.value || "No indicada") + "%0A" +
-    "Pasajeros: " + (turismoPasajeros.value || "No indicado") + "%0A" +
-    "Comentarios: " + (turismoComentarios.value || "Sin comentarios");
-
-  btnTurismoWhatsapp.href = "https://wa.me/" + telefonoWhatsApp + "?text=" + mensaje;
+const puntosTurismo = [
+  ["Aeropuerto de Santiago", "Aeropuerto Internacional Arturo Merino Benítez, Pudahuel"],
+  ["The Ritz-Carlton, Santiago", "The Ritz-Carlton Santiago, Las Condes"],
+  ["W Santiago", "W Santiago, Las Condes"],
+  ["Mandarin Oriental, Santiago", "Mandarin Oriental Santiago, Las Condes"],
+  ["InterContinental Santiago", "InterContinental Santiago, Las Condes"],
+  ["Santiago Marriott Hotel", "Santiago Marriott Hotel, Las Condes"],
+  ["Sheraton Santiago", "Sheraton Santiago Hotel and Convention Center, Providencia"],
+  ["Hyatt Centric Las Condes", "Hyatt Centric Las Condes Santiago, Las Condes"],
+  ["NH Collection Plaza Santiago", "NH Collection Plaza Santiago, Providencia"],
+  ["Hotel Cumbres Lastarria", "Hotel Cumbres Lastarria, Santiago"],
+  ["Holiday Inn Express Santiago Las Condes", "Holiday Inn Express Santiago Las Condes, Las Condes"],
+  ["Holiday Inn Santiago Airport", "Holiday Inn Santiago Airport Terminal, Pudahuel"],
+  ["DoubleTree by Hilton Santiago - Vitacura", "DoubleTree by Hilton Santiago Vitacura, Las Condes"],
+  ["Hotel Plaza San Francisco", "Hotel Plaza San Francisco, Santiago"],
+  ["Hotel Magnolia", "Hotel Magnolia, Santiago"]
+];
+for (const [nombre, direccion] of puntosTurismo) {
+  turismoSalida.add(new Option(nombre, direccion));
+  turismoDestino.add(new Option(nombre, direccion));
 }
+turismoSalida.add(new Option("Otra dirección", "otra"));
+turismoDestino.add(new Option("Otra dirección", "otra"));
+
+let tarifaTurismo = null;
+let solicitudTurismo = null;
+const servicioPorTrayecto = () => !["Traslado por horas", "Traslado por día", "City tour privado por Santiago", "Convenio hotel, Airbnb o empresa"].includes(turismoServicio.value);
+function puntoTurismo(selector, otro) {
+  return selector.value === "otra" ? otro.value.trim() : selector.value;
+}
+function etiquetaTurismo(selector, otro) {
+  return selector.value === "otra" ? otro.value.trim() : selector.value ? selector.selectedOptions[0].text : "";
+}
+function limpiarTarifaTurismo() {
+  solicitudTurismo?.abort();
+  solicitudTurismo = null;
+  btnCalcularTurismo.disabled = false;
+  tarifaTurismo = null;
+  turismoResultado.textContent = "";
+  turismoResultado.classList.add("hidden");
+  turismoSalidaOtro.classList.toggle("hidden", turismoSalida.value !== "otra");
+  turismoDestinoOtro.classList.toggle("hidden", turismoDestino.value !== "otra");
+  btnCalcularTurismo.classList.toggle("hidden", !servicioPorTrayecto());
+  actualizarWhatsAppTurismo();
+}
+
+function actualizarWhatsAppTurismo() {
+  const mensaje = [
+    "Hola, quiero cotizar un servicio turístico en ConcertHome.",
+    "Servicio: " + turismoServicio.value,
+    "Lugar de salida: " + (etiquetaTurismo(turismoSalida, turismoSalidaOtro) || "No indicado"),
+    "Lugar de destino: " + (etiquetaTurismo(turismoDestino, turismoDestinoOtro) || "No indicado"),
+    "Fecha: " + (turismoFecha.value || "No indicada"),
+    "Hora aproximada: " + (turismoHora.value || "No indicada"),
+    "Pasajeros: " + (turismoPasajeros.value || "No indicado"),
+    "Comentarios: " + (turismoComentarios.value || "Sin comentarios"),
+    tarifaTurismo && "Distancia: " + (tarifaTurismo.metros / 1000).toLocaleString("es-CL", { maximumFractionDigits: 2 }) + " km",
+    tarifaTurismo && "Tarifa estimada: $" + tarifaTurismo.total.toLocaleString("es-CL")
+  ].filter(Boolean).join("\n");
+  btnTurismoWhatsapp.href = "https://wa.me/" + telefonoWhatsApp + "?text=" + encodeURIComponent(mensaje);
+}
+
+btnCalcularTurismo.addEventListener("click", async () => {
+  limpiarTarifaTurismo();
+  const origen = puntoTurismo(turismoSalida, turismoSalidaOtro);
+  const destino = puntoTurismo(turismoDestino, turismoDestinoOtro);
+  turismoResultado.classList.remove("hidden");
+  if (!origen || !destino || origen === destino) {
+    turismoResultado.textContent = "Selecciona dos lugares distintos. Para otra dirección, indica calle, número y comuna.";
+    return;
+  }
+  const solicitud = new AbortController();
+  solicitudTurismo = solicitud;
+  btnCalcularTurismo.disabled = true;
+  turismoResultado.textContent = "Calculando la distancia en auto…";
+  const timeout = setTimeout(() => solicitud.abort(), 20000);
+  try {
+    const respuesta = await solicitarConcertHome({ action: "cotizar_turismo", origen, destino }, solicitud.signal);
+    if (solicitudTurismo !== solicitud) return;
+    if (!Number.isInteger(respuesta.total) || !Number.isFinite(respuesta.metros) || respuesta.metros <= 0) throw new Error("No fue posible calcular la tarifa.");
+    tarifaTurismo = respuesta;
+    turismoResultado.replaceChildren(
+      document.createTextNode("Trayecto: " + (respuesta.metros / 1000).toLocaleString("es-CL", { maximumFractionDigits: 2 }) + " km · Tarifa estimada: "),
+      Object.assign(document.createElement("strong"), { textContent: "$" + respuesta.total.toLocaleString("es-CL") }),
+      document.createTextNode(". Peajes, estacionamiento y esperas se confirman al reservar.")
+    );
+    actualizarWhatsAppTurismo();
+  } catch (error) {
+    if (solicitudTurismo === solicitud) turismoResultado.textContent = error.name === "AbortError"
+      ? "La consulta demoró demasiado. Pídenos la cotización por WhatsApp."
+      : (error.message || "No pudimos calcular el trayecto. Pídenos la cotización por WhatsApp.");
+  } finally {
+    clearTimeout(timeout);
+    if (solicitudTurismo === solicitud) {
+      solicitudTurismo = null;
+      btnCalcularTurismo.disabled = false;
+    }
+  }
+});
     function camposReservaValidos() {
       const campos = [clienteNombre, clienteEmail, artistaReserva, fechaReserva, horaReserva, pasajerosReserva];
       for (const campo of campos) {
@@ -1686,15 +1806,17 @@ function actualizarWhatsAppTurismo() {
     }
 
 btnReservar.addEventListener("click", enviarSolicitudReserva);
-turismoServicio.addEventListener("change", actualizarWhatsAppTurismo);
-turismoSalida.addEventListener("input", actualizarWhatsAppTurismo);
-turismoDestino.addEventListener("input", actualizarWhatsAppTurismo);
+turismoServicio.addEventListener("change", limpiarTarifaTurismo);
+turismoSalida.addEventListener("change", limpiarTarifaTurismo);
+turismoDestino.addEventListener("change", limpiarTarifaTurismo);
+turismoSalidaOtro.addEventListener("input", limpiarTarifaTurismo);
+turismoDestinoOtro.addEventListener("input", limpiarTarifaTurismo);
 turismoFecha.addEventListener("change", actualizarWhatsAppTurismo);
 turismoHora.addEventListener("change", actualizarWhatsAppTurismo);
 turismoPasajeros.addEventListener("input", actualizarWhatsAppTurismo);
 turismoComentarios.addEventListener("input", actualizarWhatsAppTurismo);
 
-actualizarWhatsAppTurismo();
+limpiarTarifaTurismo();
   </script>
 
 </body>
