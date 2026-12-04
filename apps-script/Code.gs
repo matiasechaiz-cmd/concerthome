@@ -16,6 +16,7 @@ function doPost(e) {
   try {
     const data = parseRequest_(e);
     if (data.action === 'cotizar') return json_(cotizarTraslado_(data));
+    if (data.action === 'cotizar_turismo') return json_(cotizarTurismo_(data));
     validateRequest_(data);
     if (data.tipoCotizacion) {
       const cotizacion = cotizarTraslado_({ ...data, tipo: data.tipoCotizacion });
@@ -74,6 +75,33 @@ function cotizarTraslado_(data) {
   const ida = salida ? cotizarTramo_(salida, recinto, false) : null;
   const regreso = llegada ? cotizarTramo_(recinto, llegada, true) : null;
   return { ok: true, ida, regreso, total: (ida?.valor || 0) + (regreso?.valor || 0) };
+}
+
+function cotizarTurismo_(data) {
+  const origen = puntoTurismo_(data.origen);
+  const destino = puntoTurismo_(data.destino);
+  if (origen.toLowerCase() === destino.toLowerCase()) {
+    throw new Error('Selecciona dos lugares diferentes.');
+  }
+  const ruta = Maps.newDirectionFinder()
+    .setOrigin(origen).setDestination(destino)
+    .setRegion('cl').setLanguage('es').setMode(Maps.DirectionFinder.Mode.DRIVING)
+    .getDirections();
+  const metros = ruta.routes?.[0]?.legs?.[0]?.distance?.value;
+  if (ruta.status !== 'OK' || !Number.isFinite(metros)
+      || ruta.geocoded_waypoints?.some(punto => punto.partial_match)) {
+    throw new Error('No encontramos esa ruta. Comprueba las direcciones o consúltanos por WhatsApp.');
+  }
+  const total = Math.round(TARIFA_TRASLADO.base + metros);
+  return { ok: true, metros, total };
+}
+
+function puntoTurismo_(valor) {
+  const punto = String(valor || '').trim();
+  if (punto.length < 8 || punto.length > 180) {
+    throw new Error('Indica el hotel, aeropuerto o dirección completa de ambos puntos.');
+  }
+  return `${punto}, Región Metropolitana, Chile`;
 }
 
 function direccionCotizacion_(direccion, comuna) {
