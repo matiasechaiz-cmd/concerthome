@@ -1,0 +1,189 @@
+/* Verde editorial: una misma familia visual para tarjetas y formularios. */
+:root {
+  --editorial-green: #128641;
+  --editorial-bright: #22c55e;
+  --editorial-line: #d9e8df;
+  --editorial-soft: #f8fcf9;
+  --editorial-text: #172136;
+  --editorial-muted: #526174;
+}
+
+.section-card,
+.quienes-somos-section {
+  background: #fff;
+  border: 1px solid var(--editorial-line);
+  border-radius: 26px;
+  box-shadow: 0 12px 32px rgba(3, 29, 20, .11);
+}
+
+.eyebrow,
+.quienes-somos-eyebrow { color: var(--editorial-green); }
+
+.feature,
+.beneficios .beneficio-card,
+.turismo-card,
+.show-card,
+.opinion-card,
+.meeting-card,
+.media-partner-box,
+.quienes-somos-item,
+.faq details {
+  background: #fff;
+  color: var(--editorial-text);
+  border: 1px solid var(--editorial-line);
+  border-top: 3px solid var(--editorial-bright);
+  border-radius: 18px;
+  box-shadow: 0 8px 25px rgba(16, 46, 41, .07);
+}
+
+.feature,
+.beneficios .beneficio-card {
+  text-align: left;
+  padding: 24px;
+}
+.feature .icon {
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 20px;
+  border-radius: 13px;
+  background: #eaf9ee;
+  font-size: 24px;
+}
+.feature h3,
+.beneficios .beneficio-card h3,
+.show-card h3,
+.quienes-somos-item h3 { color: var(--editorial-text); }
+.feature p,
+.beneficios .beneficio-card p,
+.show-card p { color: var(--editorial-muted); }
+
+.beneficios .beneficio-card {
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+}
+.beneficios .beneficio-card h3 { color: var(--editorial-green); }
+
+.turismo-card { padding: 18px 16px; }
+.show-card { display: flex; flex-direction: column; }
+.venue-card { width: 100%; }
+.show-card .venue-link { margin-top: auto; }
+.badge,
+.meeting-photo span,
+.meeting-copy p,
+.commune {
+  background: #eaf9ee;
+  color: #116b36;
+}
+.badge-gray { background: #f0f6f2; color: #446451; }
+
+.meeting-card { overflow: hidden; }
+.meeting-copy { padding: 20px; }
+.meeting-photo a:focus-visible { outline-color: var(--editorial-green); }
+.media-partner-box { padding: 32px; }
+
+.opinion-card {
+  background: #fff;
+  gap: 16px;
+}
+.opinion-stars { color: var(--editorial-green); }
+.opinion-comment { color: #263348; }
+.opinion-source {
+  color: var(--editorial-green);
+  border-top-color: var(--editorial-line);
+}
+
+.quienes-somos-content {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.quienes-somos-divider { display: none; }
+.quienes-somos-item { padding: 24px; }
+.quienes-somos-icon { border-radius: 13px; }
+
+.inner-box,
+.turismo-form,
+.consultas-form {
+  background: var(--editorial-soft);
+  border: 1px solid var(--editorial-line);
+  border-radius: 18px;
+  padding: 28px;
+}
+.turismo-form,
+.consultas-form { max-width: 820px; margin: 0 auto; }
+.consultas-form { max-width: 760px; }
+.inner-box { margin-top: 24px; }
+
+input:not([type="hidden"]),
+select,
+.consultas-form textarea {
+  border: 1px solid #ccded2;
+  border-radius: 11px;
+  background: #fff;
+  color: var(--editorial-text);
+}
+input:not([type="hidden"]), select { min-height: 52px; height: 52px; padding: 0 15px; }
+.consultas-form textarea { padding: 15px; }
+input:focus, select:focus, .consultas-form textarea:focus {
+  outline: none;
+  border-color: var(--editorial-green);
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, .14);
+}
+.consultas-form .btn-reservar:focus-visible,
+.btn-reservar:focus-visible,
+.btn-calcular-turismo:focus-visible,
+.btn-primary:focus-visible {
+  outline: 3px solid var(--editorial-green);
+  outline-offset: 3px;
+}
+.summary,
+.turismo-resultado {
+  background: #f0fbf3;
+  border: 1px solid #bde9c8;
+  border-radius: 18px;
+  color: var(--editorial-text);
+}
+.summary span,
+.turismo-resultado strong { color: var(--editorial-green); }
+
+.btn-reservar,
+.turismo-form .btn-calcular-turismo,
+.btn-primary,
+.media-partner-link {
+  background: #119947;
+  color: #fff;
+  border-radius: 11px;
+  box-shadow: none;
+}
+.turismo-form .btn-calcular-turismo { border-radius: 11px; }
+.back-link { color: var(--editorial-green); }
+
+/* La franja de artistas conserva su fondo oscuro. */
+.fan-logo { border-color: rgba(91, 204, 128, .24); }
+.fan-logo:hover { border-color: rgba(91, 204, 128, .55); }
+
+@media (max-width: 600px) {
+  .section-card, .quienes-somos-section { border-radius: 20px; }
+  .beneficios {
+    display: grid !important;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    overflow: visible;
+    padding: 0 14px;
+  }
+  .beneficios .beneficio-card {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 20px !important;
+  }
+  .beneficios .beneficio-card h3 { font-size: 19px; }
+  .beneficios .beneficio-card p { font-size: 16px; }
+  .feature, .show-card, .opinion-card { padding: 20px; }
+  .inner-box, .turismo-form, .consultas-form { padding: 20px 16px; }
+  .quienes-somos-content { grid-template-columns: 1fr; }
+  .quienes-somos-item { padding: 20px; }
+}
